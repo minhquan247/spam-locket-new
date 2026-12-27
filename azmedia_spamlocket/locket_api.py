@@ -31,7 +31,7 @@ try:
 except ImportError:  # pragma: no cover
     httpx = None  # type: ignore[assignment]
 
-from pvta_spamlocket.config import SessionStats, ToolConfig
+from azmedia_spamlocket.config import SessionStats, ToolConfig
 
 logger = logging.getLogger(__name__)
 

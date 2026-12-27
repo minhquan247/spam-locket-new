@@ -3,7 +3,7 @@
 Provides local ``token.json`` caching and migration, extraction from captured
 ``captured_api.json`` profiles, pure-HTTP ``--token-url`` fetching, single-flight
 refresh locking across concurrent workers, stale-token invalidation guards, and
-Firebase SecureToken / VerifyPassword credential sync for PVTA spamlocket.
+Firebase SecureToken / VerifyPassword credential sync for AZMEDIA spamlocket.
 """
 
 from __future__ import annotations

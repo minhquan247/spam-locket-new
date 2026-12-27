@@ -1,4 +1,4 @@
-"""Unit tests for pvta_spamlocket.adb_mumu (mocked subprocess + optional live MuMu smoke test)."""
+"""Unit tests for azmedia_spamlocket.adb_mumu (mocked subprocess + optional live MuMu smoke test)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from pvta_spamlocket.adb_mumu import (
+from azmedia_spamlocket.adb_mumu import (
     DEFAULT_MUMU_PORTS,
     DUSK_BINARY_PATH,
     AdbError,
@@ -109,8 +109,8 @@ def test_discover_mumu_instances_uses_mumumanager_when_running(tmp_path: Path) -
     )
 
     with (
-        patch("pvta_spamlocket.adb_mumu.subprocess.run", return_value=_cp([str(fake_mgr)], stdout=mgr_json)) as mock_run,
-        patch("pvta_spamlocket.adb_mumu.scan_adb_ports") as mock_scan,
+        patch("azmedia_spamlocket.adb_mumu.subprocess.run", return_value=_cp([str(fake_mgr)], stdout=mgr_json)) as mock_run,
+        patch("azmedia_spamlocket.adb_mumu.scan_adb_ports") as mock_scan,
     ):
         found = discover_mumu_instances(mumu_manager_path=fake_mgr)
 
@@ -133,8 +133,8 @@ def test_discover_mumu_instances_falls_back_to_port_scan_on_failure(tmp_path: Pa
         raise OSError("connection refused")
 
     with (
-        patch("pvta_spamlocket.adb_mumu.subprocess.run", return_value=_cp([str(fake_mgr)], rc=1, stderr="rpc error")),
-        patch("pvta_spamlocket.adb_mumu.socket.create_connection", side_effect=fake_create_connection),
+        patch("azmedia_spamlocket.adb_mumu.subprocess.run", return_value=_cp([str(fake_mgr)], rc=1, stderr="rpc error")),
+        patch("azmedia_spamlocket.adb_mumu.socket.create_connection", side_effect=fake_create_connection),
     ):
         found = discover_mumu_instances(mumu_manager_path=fake_mgr)
 
@@ -151,7 +151,7 @@ def test_scan_adb_ports_deduplicates_and_preserves_order() -> None:
             return cm
         raise OSError("closed")
 
-    with patch("pvta_spamlocket.adb_mumu.socket.create_connection", side_effect=fake_conn):
+    with patch("azmedia_spamlocket.adb_mumu.socket.create_connection", side_effect=fake_conn):
         hits = scan_adb_ports("127.0.0.1", ports=(16384, 16416, 16416, 5555))
 
     assert len(hits) == 1
@@ -171,7 +171,7 @@ def test_find_adb_binary_prefers_explicit_path(tmp_path: Path) -> None:
 
 
 def test_find_adb_binary_missing_preferred_raises(tmp_path: Path) -> None:
-    with patch("pvta_spamlocket.adb_mumu.shutil.which", return_value=None):
+    with patch("azmedia_spamlocket.adb_mumu.shutil.which", return_value=None):
         with pytest.raises(AdbError):
             find_adb_binary(preferred_path=tmp_path / "missing_adb.exe")
 
@@ -210,8 +210,8 @@ def test_ensure_connected_auto_discovers_and_connects(tmp_path: Path) -> None:
         raise AssertionError(f"Unexpected command: {cmd}")
 
     with (
-        patch("pvta_spamlocket.adb_mumu.discover_mumu_instances", return_value=[inst]),
-        patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run),
+        patch("azmedia_spamlocket.adb_mumu.discover_mumu_instances", return_value=[inst]),
+        patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run),
     ):
         client = AdbMumuClient(adb_path=adb, retry_delay=0)
         serial = client.ensure_connected()
@@ -243,7 +243,7 @@ def test_run_shell_retries_cleanly_after_daemon_restart(tmp_path: Path) -> None:
             return _cp(cmd, rc=0, stdout="device\n")
         raise AssertionError(f"Unexpected command: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb, retry_delay=0)
         out = client.run_shell("getprop ro.product.model")
 
@@ -258,7 +258,7 @@ def test_build_root_shell_command_dusk_vs_su_vs_direct() -> None:
     assert build_root_shell_command("id && whoami", "su") == "su -c 'id && whoami'"
     assert build_root_shell_command("id && whoami", "direct") == "id && whoami"
     assert build_root_shell_command("id && whoami", "adb_root") == "id && whoami"
-    assert "base64 -d | sh; echo __PVTA_RC__=$?" in build_mumu_sh_command("id && whoami")
+    assert "base64 -d | sh; echo __AZMEDIA_RC__=$?" in build_mumu_sh_command("id && whoami")
 
 
 def test_run_shell_root_prefers_mumumanager_sh_and_propagates_exit_code(tmp_path: Path) -> None:
@@ -281,11 +281,11 @@ def test_run_shell_root_prefers_mumumanager_sh_and_propagates_exit_code(tmp_path
             return _cp(cmd, rc=0, stdout="0\n")
         if cmd[:5] == [str(mgr), "sh", "-v", "0", "-c"]:
             if ok_b64 in cmd[5]:
-                return _cp(cmd, rc=0, stdout="uid=0(root)\n__PVTA_RC__=0\n")
-            return _cp(cmd, rc=0, stdout="__PVTA_RC__=42\n")
+                return _cp(cmd, rc=0, stdout="uid=0(root)\n__AZMEDIA_RC__=0\n")
+            return _cp(cmd, rc=0, stdout="__AZMEDIA_RC__=42\n")
         raise AssertionError(f"Unexpected command: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb, mumu_manager_path=mgr, retry_delay=0)
         out = client.run_shell("id", root=True)
         assert out.strip() == "uid=0(root)"
@@ -316,7 +316,7 @@ def test_run_shell_root_selects_dusk_or_su_from_probe(tmp_path: Path) -> None:
                     return _cp(cmd, rc=0, stdout="uid=0(root)\n")
             raise AssertionError(f"Unexpected command for {method_name}: {cmd}")
 
-        with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+        with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
             client = AdbMumuClient(
                 "127.0.0.1:16384",
                 adb_path=adb,
@@ -355,7 +355,7 @@ def test_run_shell_root_falls_back_to_adb_root_when_dusk_and_su_fail(tmp_path: P
                 return _cp(cmd, rc=0, stdout="Name:\tinit\n")
         raise AssertionError(f"Unexpected command: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient(
             "127.0.0.1:16384",
             adb_path=adb,
@@ -382,7 +382,7 @@ def test_set_and_clear_http_proxy_with_reverse(tmp_path: Path) -> None:
         cmds.append(cmd[1:])
         return _cp(cmd, rc=0, stdout="")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb)
         client.set_http_proxy("127.0.0.1", 8080)
         client.clear_http_proxy()
@@ -430,7 +430,7 @@ def test_get_package_info_parses_dumpsys_and_pid(tmp_path: Path) -> None:
             return _cp(cmd, rc=0, stdout="2875\n")
         raise AssertionError(f"Unexpected cmd: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb)
         info = client.get_package_info("com.locket.Locket")
 
@@ -459,7 +459,7 @@ def test_dump_ui_xml_handles_mumu_exit_139_when_xml_written(tmp_path: Path) -> N
             return _cp(cmd, rc=0, stdout="")
         raise AssertionError(f"Unexpected cmd: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb)
         xml = client.dump_ui_xml()
 
@@ -471,7 +471,7 @@ def test_timeout_raises_adb_timeout_error(tmp_path: Path) -> None:
     adb.write_text("", encoding="utf-8")
 
     exc = subprocess.TimeoutExpired(cmd=[str(adb), "shell", "sleep 10"], timeout=1.0, output=b"partial", stderr=b"")
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=exc):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=exc):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb, default_timeout=1.0)
         with pytest.raises(AdbTimeoutError) as caught:
             client.run_shell("sleep 10")
@@ -508,7 +508,7 @@ def test_app_lifecycle_and_ui_automation_commands(tmp_path: Path) -> None:
             return _cp(cmd, rc=0, stdout="2875\n")
         return _cp(cmd, rc=0, stdout="")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb)
         assert "MainActivity" in client.launch_app("com.locket.Locket")
         assert client.is_app_running("com.locket.Locket") is True
@@ -557,7 +557,7 @@ def test_device_info_parses_properties_and_root_status(tmp_path: Path) -> None:
                 return _cp(cmd, rc=0, stdout="dusk\n")
         raise AssertionError(f"Unexpected cmd: {cmd}")
 
-    with patch("pvta_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
+    with patch("azmedia_spamlocket.adb_mumu.subprocess.run", side_effect=fake_run):
         client = AdbMumuClient("127.0.0.1:16384", adb_path=adb, mumu_manager_path="", retry_delay=0)
         info = client.device_info(probe_adb_root=False)
 
@@ -577,8 +577,8 @@ def test_device_info_parses_properties_and_root_status(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(
-    os.environ.get("PVTA_LIVE_MUMU_TEST", "1") == "0",
-    reason="Live MuMu test disabled via PVTA_LIVE_MUMU_TEST=0",
+    os.environ.get("AZMEDIA_LIVE_MUMU_TEST", "1") == "0",
+    reason="Live MuMu test disabled via AZMEDIA_LIVE_MUMU_TEST=0",
 )
 def test_live_mumu_readonly_smoke() -> None:
     """Read-only smoke check against active MuMu instance 127.0.0.1:16384."""

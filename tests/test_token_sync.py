@@ -1,4 +1,4 @@
-"""Comprehensive unit and concurrency tests for pvta_spamlocket.token_sync."""
+"""Comprehensive unit and concurrency tests for azmedia_spamlocket.token_sync."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from pvta_spamlocket.token_sync import (
+from azmedia_spamlocket.token_sync import (
     DEFAULT_ANDROID_CERT,
     DEFAULT_ANDROID_PACKAGE,
     DEFAULT_SECURETOKEN_URL,
@@ -176,7 +176,7 @@ class TestPersistenceAndAtomicSave:
             expiry=time.time() + 1000.0,
             created_at=time.time(),
         )
-        with patch("pvta_spamlocket.token_sync.os.replace", side_effect=OSError("disk full")):
+        with patch("azmedia_spamlocket.token_sync.os.replace", side_effect=OSError("disk full")):
             with pytest.raises(TokenSyncError, match="Failed to save token cache"):
                 mgr.save(second)
 
@@ -809,7 +809,7 @@ class TestFirebaseSecureTokenRefresh:
         }
 
         proxies = {"http": "http://127.0.0.1:8080", "https": "http://127.0.0.1:8080"}
-        with patch("pvta_spamlocket.token_sync.requests.post", return_value=mock_resp) as mock_post:
+        with patch("azmedia_spamlocket.token_sync.requests.post", return_value=mock_resp) as mock_post:
             result = mgr.refresh_firebase_id_token(
                 refresh_token="initial_refresh_token",
                 api_key="AIzaSyAndroidKey",
@@ -853,14 +853,14 @@ class TestFirebaseSecureTokenRefresh:
         bad_resp.ok = False
         bad_resp.status_code = 400
         bad_resp.json.return_value = {"error": {"code": 400, "message": "TOKEN_EXPIRED"}}
-        with patch("pvta_spamlocket.token_sync.requests.post", return_value=bad_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.post", return_value=bad_resp):
             with pytest.raises(TokenSyncError, match="TOKEN_EXPIRED") as exc_info:
                 mgr.refresh_firebase_id_token("rt_expired", "AIzaKey")
             assert exc_info.value.status_code == 400
             assert exc_info.value.error_code == "TOKEN_EXPIRED"
 
         # Network exception
-        with patch("pvta_spamlocket.token_sync.requests.post", side_effect=requests.Timeout("timed out")):
+        with patch("azmedia_spamlocket.token_sync.requests.post", side_effect=requests.Timeout("timed out")):
             with pytest.raises(TokenSyncError, match="Firebase securetoken request failed"):
                 mgr.refresh_firebase_id_token("rt_123", "AIzaKey")
 
@@ -869,7 +869,7 @@ class TestFirebaseSecureTokenRefresh:
         incomplete_resp.ok = True
         incomplete_resp.status_code = 200
         incomplete_resp.json.return_value = {"expires_in": "3600"}
-        with patch("pvta_spamlocket.token_sync.requests.post", return_value=incomplete_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.post", return_value=incomplete_resp):
             with pytest.raises(TokenSyncError, match="missing id_token"):
                 mgr.refresh_firebase_id_token("rt_123", "AIzaKey")
 
@@ -892,7 +892,7 @@ class TestFirebaseSecureTokenRefresh:
             "email": "user@example.com",
         }
 
-        with patch("pvta_spamlocket.token_sync.requests.post", return_value=ok_resp) as mock_post:
+        with patch("azmedia_spamlocket.token_sync.requests.post", return_value=ok_resp) as mock_post:
             updated = mgr.login_with_credentials(
                 "user@example.com",
                 "Secret123@",
@@ -931,7 +931,7 @@ class TestFirebaseSecureTokenRefresh:
         err_resp.ok = False
         err_resp.status_code = 403
         err_resp.json.return_value = {"error": {"message": "PERMISSION_DENIED"}}
-        with patch("pvta_spamlocket.token_sync.requests.post", return_value=err_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.post", return_value=err_resp):
             with pytest.raises(TokenSyncError, match="PERMISSION_DENIED") as exc_info:
                 mgr.login_with_credentials("a@b.com", "pw", api_key="AIzaKey")
             assert exc_info.value.status_code == 403
@@ -980,7 +980,7 @@ class TestPureHttpTokenUrlFetching:
             "headers_template": {"User-Agent": "Locket/2.78.0 iPhone/17.0"},
         }
 
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get:
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get:
             bundle = mgr.fetch_from_token_url(
                 "https://tokens.example.com/api/appcheck",
                 timeout=8.5,
@@ -1019,7 +1019,7 @@ class TestPureHttpTokenUrlFetching:
         nested_resp.status_code = 200
         nested_resp.json.return_value = {"ok": True, "data": {"token": jwt_with_exp}}
 
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=nested_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=nested_resp):
             b1 = mgr.fetch_from_token_url("https://tokens.example.com/v1/token")
 
         assert b1.app_check_token == jwt_with_exp
@@ -1033,7 +1033,7 @@ class TestPureHttpTokenUrlFetching:
         result_resp.status_code = 200
         result_resp.json.return_value = {"result": {"jwt": no_exp_jwt}}
 
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=result_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=result_resp):
             b2 = mgr.fetch_from_token_url("https://tokens.example.com/v1/result")
 
         assert b2.app_check_token == no_exp_jwt
@@ -1050,7 +1050,7 @@ class TestPureHttpTokenUrlFetching:
         txt_resp.json.side_effect = ValueError("not json")
         txt_resp.text = f"  {plain_jwt}\n"
 
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=txt_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=txt_resp):
             bundle = mgr.fetch_from_token_url("https://tokens.example.com/raw")
 
         assert bundle.app_check_token == plain_jwt
@@ -1074,7 +1074,7 @@ class TestPureHttpTokenUrlFetching:
         err_json_resp.ok = True
         err_json_resp.status_code = 200
         err_json_resp.json.return_value = {"token": err_b64}
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=err_json_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=err_json_resp):
             with pytest.raises(TokenSyncError, match="error fallback token"):
                 mgr.fetch_from_token_url("https://tokens.example.com/err-json")
 
@@ -1084,7 +1084,7 @@ class TestPureHttpTokenUrlFetching:
         err_txt_resp.status_code = 200
         err_txt_resp.json.side_effect = ValueError("not json")
         err_txt_resp.text = err_b64
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=err_txt_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=err_txt_resp):
             with pytest.raises(TokenSyncError, match="error fallback token"):
                 mgr.fetch_from_token_url("https://tokens.example.com/err-txt")
 
@@ -1094,20 +1094,20 @@ class TestPureHttpTokenUrlFetching:
         html_resp.status_code = 200
         html_resp.json.side_effect = ValueError("not json")
         html_resp.text = "<html><body>Bad Gateway</body></html>"
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=html_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=html_resp):
             with pytest.raises(TokenSyncError, match="non-JWT"):
                 mgr.fetch_from_token_url("https://tokens.example.com/html")
 
         # HTTP >= 400 rejection (even if mock does not explicitly set ok=False)
         http_err_resp = MagicMock(status_code=503, text="Service Unavailable")
         http_err_resp.json.side_effect = ValueError("not json")
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=http_err_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=http_err_resp):
             with pytest.raises(TokenSyncError, match="503") as exc_info:
                 mgr.fetch_from_token_url("https://tokens.example.com/503")
             assert exc_info.value.status_code == 503
 
         # Transport exception
-        with patch("pvta_spamlocket.token_sync.requests.get", side_effect=requests.Timeout("timed out")):
+        with patch("azmedia_spamlocket.token_sync.requests.get", side_effect=requests.Timeout("timed out")):
             with pytest.raises(TokenSyncError, match="Failed to fetch App Check token"):
                 mgr.fetch_from_token_url("https://tokens.example.com/timeout")
 
@@ -1148,7 +1148,7 @@ class TestPureHttpTokenUrlFetching:
             time.sleep(0.05)
             return ok_resp
 
-        with patch("pvta_spamlocket.token_sync.requests.get", side_effect=slow_get) as mock_get:
+        with patch("azmedia_spamlocket.token_sync.requests.get", side_effect=slow_get) as mock_get:
             def worker(_i: int) -> str:
                 barrier.wait(timeout=5.0)
                 return mgr_with_url.get_app_check_token(force_refresh=False)
@@ -1171,7 +1171,7 @@ class TestPureHttpTokenUrlFetching:
         )
         fail_resp = MagicMock(ok=False, status_code=502, text="Bad Gateway")
         fail_resp.json.side_effect = ValueError("not json")
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=fail_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=fail_resp):
             b_cb = cb_fallback_mgr.sync_now(force=True)
         assert b_cb.app_check_token == jwt_tok
         assert b_cb.source == "mumu_sync"

@@ -373,7 +373,7 @@ def _normalize_proxy_sources(value: Any) -> tuple[str, ...]:
 
 @dataclass
 class ToolConfig:
-    """Centralized configuration for PVTA spamlocket with validation and persistence."""
+    """Centralized configuration for AZMEDIA spamlocket with validation and persistence."""
 
     # App / Firebase constants (Android MuMu-captured primary + iOS fallback)
     package_name: str = "com.locket.Locket"
@@ -390,7 +390,7 @@ class ToolConfig:
     token_file: str = "token.json"
     captured_api_file: str = "captured_api.json"
     proxy_file: str = "proxy.txt"
-    config_file: str = "pvta_spamlocket_config.json"
+    config_file: str = "azmedia_spamlocket_config.json"
     token_api_url: str = ""
 
     # Runtime tuning
@@ -404,7 +404,7 @@ class ToolConfig:
     auto_mumu_capture: bool = True
     capture_timeout: float = 45.0
     use_emoji: bool = True
-    display_name: str = "PVTA spamlocket"
+    display_name: str = "AZMEDIA spamlocket"
     version: str = "2.0.0"
     verify_ssl: bool = True
     no_color: bool = False
@@ -576,7 +576,7 @@ class ToolConfig:
     @classmethod
     def from_env(
         cls,
-        prefix: str = "PVTA_",
+        prefix: str = "AZMEDIA_",
         base: Optional["ToolConfig"] = None,
         environ: Optional[Mapping[str, str]] = None,
     ) -> "ToolConfig":
@@ -626,11 +626,11 @@ class ToolConfig:
             else:
                 merged[f.name] = raw_val
 
-        # Convenient alias PVTA_TOKEN_URL when PVTA_TOKEN_API_URL is absent
+        # Convenient alias AZMEDIA_TOKEN_URL when AZMEDIA_TOKEN_API_URL is absent
         if f"{prefix}TOKEN_API_URL" not in env and f"{prefix}TOKEN_URL" in env:
             merged["token_api_url"] = env[f"{prefix}TOKEN_URL"]
 
-        # Respect standard https://no-color.org convention if PVTA_NO_COLOR was not explicitly set.
+        # Respect standard https://no-color.org convention if AZMEDIA_NO_COLOR was not explicitly set.
         if f"{prefix}NO_COLOR" not in env and "NO_COLOR" in env and str(env["NO_COLOR"]).strip():
             merged["no_color"] = True
 
@@ -638,7 +638,7 @@ class ToolConfig:
 
     def with_env(
         self,
-        prefix: str = "PVTA_",
+        prefix: str = "AZMEDIA_",
         environ: Optional[Mapping[str, str]] = None,
     ) -> "ToolConfig":
         """Return a new ToolConfig with environment overrides layered on top of this instance."""

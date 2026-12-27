@@ -171,7 +171,7 @@
             var SSLContext = Java.use("javax.net.ssl.SSLContext");
 
             var PermissiveTrustManager = Java.registerClass({
-                name: "com.pvta.spamlocket.capture.PermissiveTrustManager",
+                name: "com.azmedia.spamlocket.capture.PermissiveTrustManager",
                 implements: [X509TrustManager],
                 methods: {
                     checkClientTrusted: function (chain, authType) {},
@@ -268,7 +268,7 @@
             var OkHttpBuilder = Java.use("okhttp3.OkHttpClient$Builder");
             var HostnameVerifier = Java.use("javax.net.ssl.HostnameVerifier");
             var PermissiveHostnameVerifier = Java.registerClass({
-                name: "com.pvta.spamlocket.capture.PermissiveHostnameVerifier",
+                name: "com.azmedia.spamlocket.capture.PermissiveHostnameVerifier",
                 implements: [HostnameVerifier],
                 methods: {
                     verify: function (hostname, session) {
@@ -310,7 +310,7 @@
             var HttpsURLConnection = Java.use("javax.net.ssl.HttpsURLConnection");
             var HttpsHV = Java.use("javax.net.ssl.HostnameVerifier");
             var AllowAllHV = Java.registerClass({
-                name: "com.pvta.spamlocket.capture.AllowAllHostnameVerifier",
+                name: "com.azmedia.spamlocket.capture.AllowAllHostnameVerifier",
                 implements: [HttpsHV],
                 methods: {
                     verify: function (hostname, session) {

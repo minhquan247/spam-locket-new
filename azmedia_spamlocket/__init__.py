@@ -1,8 +1,8 @@
-"""PVTA spamlocket modular package."""
+"""AZMEDIA spamlocket modular package."""
 
 from __future__ import annotations
 
-from pvta_spamlocket.adb_mumu import (
+from azmedia_spamlocket.adb_mumu import (
     DEFAULT_MUMU_PORTS,
     AdbError,
     AdbMumuClient,
@@ -14,7 +14,7 @@ from pvta_spamlocket.adb_mumu import (
     find_adb_binary,
     find_mumu_manager,
 )
-from pvta_spamlocket.capture import (
+from azmedia_spamlocket.capture import (
     CaptureError,
     MuMuApiCapturer,
     compute_android_cert_hash,
@@ -26,7 +26,7 @@ from pvta_spamlocket.capture import (
     parse_ui_nodes,
     save_captured_profile,
 )
-from pvta_spamlocket.config import (
+from azmedia_spamlocket.config import (
     DEFAULT_PROXY_SOURCES,
     PRINT_LOCK,
     SessionStats,
@@ -36,18 +36,18 @@ from pvta_spamlocket.config import (
     sfprint,
     xColor,
 )
-from pvta_spamlocket.locket_api import (
+from azmedia_spamlocket.locket_api import (
     ApiResult,
     AuthTokens,
     LocketApiClient,
     LocketApiError,
 )
-from pvta_spamlocket.proxy_pool import (
+from azmedia_spamlocket.proxy_pool import (
     ProxyEntry,
     ProxyPool,
     parse_proxy_line,
 )
-from pvta_spamlocket.runner import (
+from azmedia_spamlocket.runner import (
     LocketRunner,
     RunnerError,
     RunnerEvent,
@@ -55,7 +55,7 @@ from pvta_spamlocket.runner import (
     random_password,
     random_username,
 )
-from pvta_spamlocket.token_sync import (
+from azmedia_spamlocket.token_sync import (
     TokenBundle,
     TokenSyncError,
     TokenSyncManager,

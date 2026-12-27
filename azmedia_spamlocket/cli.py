@@ -1,4 +1,4 @@
-"""Interactive and headless CLI entrypoint for PVTA spamlocket."""
+"""Interactive and headless CLI entrypoint for AZMEDIA spamlocket."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ import sys
 from typing import Any, Mapping, Optional, Sequence, Union
 from urllib.parse import urlparse
 
-from pvta_spamlocket.adb_mumu import AdbError, AdbMumuClient, discover_mumu_instances
-from pvta_spamlocket.capture import CaptureError, MuMuApiCapturer, load_captured_profile
-from pvta_spamlocket.config import SessionStats, ToolConfig, safe_console_utf8, sfprint, xColor
-from pvta_spamlocket.locket_api import LocketApiClient, LocketApiError
-from pvta_spamlocket.proxy_pool import ProxyPool
-from pvta_spamlocket.runner import LocketRunner, RunnerError
-from pvta_spamlocket.token_sync import (
+from azmedia_spamlocket.adb_mumu import AdbError, AdbMumuClient, discover_mumu_instances
+from azmedia_spamlocket.capture import CaptureError, MuMuApiCapturer, load_captured_profile
+from azmedia_spamlocket.config import SessionStats, ToolConfig, safe_console_utf8, sfprint, xColor
+from azmedia_spamlocket.locket_api import LocketApiClient, LocketApiError
+from azmedia_spamlocket.proxy_pool import ProxyPool
+from azmedia_spamlocket.runner import LocketRunner, RunnerError
+from azmedia_spamlocket.token_sync import (
     DEFAULT_ANDROID_CERT,
     TokenBundle,
     TokenSyncError,
@@ -153,9 +153,9 @@ class _ExplicitValueAction(argparse.Action):
 def build_parser() -> argparse.ArgumentParser:
     """Create the CLI argument parser for both headless and interactive invocations."""
     parser = argparse.ArgumentParser(
-        prog="PVTA-SpamLocket.py",
+        prog="AZMEDIA-SpamLocket.py",
         description=(
-            "PVTA spamlocket — Tự Lấy Token, Spam Kết Bạn & Hủy Kết Bạn."
+            "AZMEDIA spamlocket — Tự Lấy Token, Spam Kết Bạn & Hủy Kết Bạn."
         ),
     )
 
@@ -408,7 +408,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--config",
         type=str,
         default=None,
-        help="Path to JSON ToolConfig file (default: pvta_spamlocket_config.json if present).",
+        help="Path to JSON ToolConfig file (default: azmedia_spamlocket_config.json if present).",
     )
     parser.add_argument(
         "--no-color",
@@ -647,7 +647,7 @@ def build_token_sync(
 def _render_banner(cfg: ToolConfig) -> None:
     c = xColor(no_color=cfg.no_color)
     border = "═" * 62
-    title = f"PVTA SPAMLOCKET v{cfg.version}"
+    title = f"AZMEDIA SPAMLOCKET v{cfg.version}"
     subtitle = "Tự Lấy Token • Spam Kết Bạn • Hủy Kết Bạn"
     if len(title) > 62:
         title = title[:62]
@@ -1561,7 +1561,7 @@ def run_interactive_menu(cfg: ToolConfig, args: argparse.Namespace) -> int:
             ).strip()
 
             if choice in ("0", "00", "exit", "quit", "q"):
-                sfprint(f"{c.GREEN}[*] Đã thoát PVTA spamlocket.{c.RESET}")
+                sfprint(f"{c.GREEN}[*] Đã thoát AZMEDIA spamlocket.{c.RESET}")
                 return 0
 
             if choice in ("1", "01"):
@@ -1994,7 +1994,7 @@ def run_interactive_menu(cfg: ToolConfig, args: argparse.Namespace) -> int:
 
             sfprint(f"{c.RED}[x] Lựa chọn không hợp lệ: {choice!r}{c.RESET}")
         except EOFError:
-            sfprint(f"\n{c.GREEN}[*] Đã thoát PVTA spamlocket.{c.RESET}")
+            sfprint(f"\n{c.GREEN}[*] Đã thoát AZMEDIA spamlocket.{c.RESET}")
             return 0
 
 

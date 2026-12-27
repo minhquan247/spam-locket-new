@@ -1,4 +1,4 @@
-"""Unit tests for pvta_spamlocket.mitm_addon, pvta_spamlocket.frida_hooks.js, and pvta_spamlocket.capture.
+"""Unit tests for azmedia_spamlocket.mitm_addon, azmedia_spamlocket.frida_hooks.js, and azmedia_spamlocket.capture.
 
 All MuMu ADB, mitmdump subprocess, and Frida interactions are mocked so tests
 never mutate live MuMu app state or send live network traffic.
@@ -26,8 +26,8 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from pvta_spamlocket.adb_mumu import AdbError, AdbMumuClient
-from pvta_spamlocket.capture import (
+from azmedia_spamlocket.adb_mumu import AdbError, AdbMumuClient
+from azmedia_spamlocket.capture import (
     DEFAULT_FRIDA_FALLBACK_PATH,
     DEFAULT_PACKAGE_NAME,
     FRIDA_HOOKS_PATH,
@@ -46,7 +46,7 @@ from pvta_spamlocket.capture import (
     parse_ui_nodes,
     save_captured_profile,
 )
-from pvta_spamlocket.mitm_addon import (
+from azmedia_spamlocket.mitm_addon import (
     DEFAULT_CAPTURE_HOSTS,
     LocketCaptureAddon,
     _is_error_app_check_token,
@@ -92,7 +92,7 @@ def _create_self_signed_pem(dest: Path, common_name: str = "Test CA") -> Path:
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     subject = issuer = x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "PVTA Test"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "AZMEDIA Test"),
             x509.NameAttribute(NameOID.COMMON_NAME, common_name),
         ]
     )
@@ -373,8 +373,8 @@ def test_mitm_addon_captures_flows_endpoints_headers_and_appcheck(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     out_file = tmp_path / "captured_api.json"
-    monkeypatch.setenv("PVTA_CAPTURE_OUT", str(out_file))
-    monkeypatch.delenv("PVTA_CAPTURE_HOSTS", raising=False)
+    monkeypatch.setenv("AZMEDIA_CAPTURE_OUT", str(out_file))
+    monkeypatch.delenv("AZMEDIA_CAPTURE_HOSTS", raising=False)
 
     addon = LocketCaptureAddon()
     jwt_token = _make_fake_jwt(1899999999)
@@ -474,7 +474,7 @@ def test_mitm_addon_maps_all_expected_operations_and_error_hook(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     out_file = tmp_path / "ops.json"
-    monkeypatch.setenv("PVTA_CAPTURE_OUT", str(out_file))
+    monkeypatch.setenv("AZMEDIA_CAPTURE_OUT", str(out_file))
     addon = LocketCaptureAddon()
     addon.running()
 
@@ -516,7 +516,7 @@ def test_mitm_addon_prefers_real_jwt_over_firebase_error_json_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     out_file = tmp_path / "jwt_pref.json"
-    monkeypatch.setenv("PVTA_CAPTURE_OUT", str(out_file))
+    monkeypatch.setenv("AZMEDIA_CAPTURE_OUT", str(out_file))
     addon = LocketCaptureAddon()
 
     err_json_b64 = base64.urlsafe_b64encode(b'{"error":"UNKNOWN_ERROR"}').decode("ascii").rstrip("=")
@@ -598,8 +598,8 @@ def test_compute_android_cert_hash_falls_back_to_openssl_cli(tmp_path: Path) -> 
 
     fake_proc = subprocess.CompletedProcess(args=["openssl"], returncode=0, stdout="a1b2c3d4\n", stderr="")
     with (
-        patch("pvta_spamlocket.capture.shutil.which", return_value="openssl"),
-        patch("pvta_spamlocket.capture.subprocess.run", return_value=fake_proc) as mock_run,
+        patch("azmedia_spamlocket.capture.shutil.which", return_value="openssl"),
+        patch("azmedia_spamlocket.capture.subprocess.run", return_value=fake_proc) as mock_run,
     ):
         assert compute_android_cert_hash(bad_pem) == "a1b2c3d4"
     mock_run.assert_called_once()
@@ -816,10 +816,10 @@ def test_capturer_hybrid_lifecycle_allocates_port_drives_ui_and_cleans_up(tmp_pa
     fake_script.load.side_effect = emit_on_load
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.frida", fake_frida),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.frida", fake_frida),
     ):
         result = capturer.capture(timeout=5.0)
 
@@ -919,12 +919,12 @@ def test_capturer_falls_back_to_launch_when_spawn_fails_and_retries_ui(tmp_path:
         clock["t"] += max(float(dt), 0.5)
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.frida", fake_frida),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.frida", fake_frida),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep),
     ):
         capturer.capture(timeout=2.5, email="retry@example.com", password="ZlProbe!retry")
 
@@ -970,10 +970,10 @@ def test_capturer_cleans_up_proxy_mitmdump_and_forward_on_error(tmp_path: Path) 
     )
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.frida", fake_frida),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.frida", fake_frida),
     ):
         with pytest.raises(AdbError, match="Activity launch failed"):
             capturer.capture(timeout=2.0)
@@ -1019,10 +1019,10 @@ def test_capturer_cleans_up_when_frida_attach_fails(tmp_path: Path) -> None:
     )
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.frida", fake_frida),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.frida", fake_frida),
     ):
         with pytest.raises(RuntimeError, match="Frida attach refused"):
             capturer.capture(timeout=2.0)
@@ -1044,10 +1044,10 @@ def test_capturer_mitm_only_and_frida_only_modes(tmp_path: Path) -> None:
     mitm_out = tmp_path / "mitm_only.json"
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.frida") as mock_frida,
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.frida") as mock_frida,
     ):
         mitm_cap = MuMuApiCapturer(
             adb,
@@ -1081,7 +1081,7 @@ def test_capturer_mitm_only_and_frida_only_modes(tmp_path: Path) -> None:
     fake_frida2.get_device_manager.return_value = fake_manager
 
     frida_out = tmp_path / "frida_only.json"
-    with patch("pvta_spamlocket.capture.frida", fake_frida2):
+    with patch("azmedia_spamlocket.capture.frida", fake_frida2):
         frida_cap = MuMuApiCapturer(
             adb2,
             output_path=frida_out,
@@ -1101,7 +1101,7 @@ def test_capturer_mitm_only_and_frida_only_modes(tmp_path: Path) -> None:
 
     # Verify capture_from_mumu alias delegates cleanly with output_path override
     alias_out = tmp_path / "alias_out.json"
-    with patch("pvta_spamlocket.capture.frida", fake_frida2):
+    with patch("azmedia_spamlocket.capture.frida", fake_frida2):
         frida_cap.capture_from_mumu(timeout=0.1, output_path=alias_out, drive_ui=False)
     assert alias_out.is_file()
 
@@ -1204,11 +1204,11 @@ def test_has_capture_goal_waits_for_http_response_in_mitm_modes(tmp_path: Path) 
             save_captured_profile(out_file, completed_profile)
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep),
     ):
         final_prof = cap.capture(timeout=10.0)
 
@@ -1221,7 +1221,7 @@ def test_mitm_addon_extracts_auth_tokens_from_responses_and_bearer_headers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     out_file = tmp_path / "auth_capture.json"
-    monkeypatch.setenv("PVTA_CAPTURE_OUT", str(out_file))
+    monkeypatch.setenv("AZMEDIA_CAPTURE_OUT", str(out_file))
     addon = LocketCaptureAddon()
 
     id_jwt = _make_fake_jwt(1960000000)
@@ -1370,11 +1370,11 @@ def test_capturer_allow_hosts_regex_and_login_flow_capture(tmp_path: Path) -> No
             )
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep),
     ):
         prof = cap.capture(timeout=5.0)
 
@@ -1404,7 +1404,7 @@ def test_detect_lan_ip_primary_and_fallbacks() -> None:
     fake_sock.__exit__.return_value = False
     fake_sock.getsockname.return_value = ("192.168.1.42", 54321)
 
-    with patch("pvta_spamlocket.capture.socket.socket", return_value=fake_sock):
+    with patch("azmedia_spamlocket.capture.socket.socket", return_value=fake_sock):
         assert detect_lan_ip() == "192.168.1.42"
 
     # UDP connect fails -> falls back to gethostbyname
@@ -1414,15 +1414,15 @@ def test_detect_lan_ip_primary_and_fallbacks() -> None:
     failing_sock.connect.side_effect = OSError("network unreachable")
 
     with (
-        patch("pvta_spamlocket.capture.socket.socket", return_value=failing_sock),
-        patch("pvta_spamlocket.capture.socket.gethostbyname", return_value="10.0.0.15"),
+        patch("azmedia_spamlocket.capture.socket.socket", return_value=failing_sock),
+        patch("azmedia_spamlocket.capture.socket.gethostbyname", return_value="10.0.0.15"),
     ):
         assert detect_lan_ip() == "10.0.0.15"
 
     # Both fail -> returns 127.0.0.1
     with (
-        patch("pvta_spamlocket.capture.socket.socket", return_value=failing_sock),
-        patch("pvta_spamlocket.capture.socket.gethostbyname", side_effect=OSError("no dns")),
+        patch("azmedia_spamlocket.capture.socket.socket", return_value=failing_sock),
+        patch("azmedia_spamlocket.capture.socket.gethostbyname", side_effect=OSError("no dns")),
     ):
         assert detect_lan_ip() == "127.0.0.1"
 
@@ -1469,12 +1469,12 @@ def test_capture_from_lan_mitm_and_ios_mitm_mode(tmp_path: Path) -> None:
     assert cap.adb_client is None
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.detect_lan_ip", return_value="192.168.1.99"),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc) as mock_popen,
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.detect_lan_ip", return_value="192.168.1.99"),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=fake_monotonic),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep),
     ):
         prof = cap.capture_from_lan_mitm(
             listen_host="0.0.0.0",
@@ -1501,10 +1501,10 @@ def test_capture_from_lan_mitm_and_ios_mitm_mode(tmp_path: Path) -> None:
     fake_proc2 = MagicMock()
     fake_proc2.poll.return_value = None
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc2),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.detect_lan_ip", return_value="192.168.1.99"),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc2),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.detect_lan_ip", return_value="192.168.1.99"),
     ):
         prof2 = cap.capture(timeout=1.0)
     assert prof2["app_check_token"] == real_ios_jwt
@@ -1535,12 +1535,12 @@ def test_capture_from_lan_mitm_ignores_expired_jwt_and_supports_require_new_and_
             save_captured_profile(out_expired, {"app_check_token": fresh_jwt, "updated_at": 100.0})
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc_a),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=lambda: clock_a["t"]),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep_a),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc_a),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=lambda: clock_a["t"]),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep_a),
     ):
         prof_a = cap_a.capture_from_lan_mitm(timeout=5.0, min_ttl_seconds=60.0)
 
@@ -1565,12 +1565,12 @@ def test_capture_from_lan_mitm_ignores_expired_jwt_and_supports_require_new_and_
             save_captured_profile(out_new, {"app_check_token": newer_valid_jwt, "updated_at": 100.0})
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc_b),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
-        patch("pvta_spamlocket.capture.time.monotonic", side_effect=lambda: clock_b["t"]),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep_b),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc_b),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
+        patch("azmedia_spamlocket.capture.time.monotonic", side_effect=lambda: clock_b["t"]),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep_b),
     ):
         prof_b = cap_b.capture_from_lan_mitm(timeout=5.0, require_new=True)
 
@@ -1609,11 +1609,11 @@ def test_capture_from_lan_mitm_ignores_expired_jwt_and_supports_require_new_and_
             stop_ev.set()
 
     with (
-        patch("pvta_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
-        patch("pvta_spamlocket.capture.subprocess.Popen", return_value=fake_proc_c),
-        patch("pvta_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
-        patch("pvta_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
-        patch("pvta_spamlocket.capture.time.sleep", side_effect=fake_sleep_c),
+        patch("azmedia_spamlocket.capture.find_mitmdump_binary", return_value="mitmdump.exe"),
+        patch("azmedia_spamlocket.capture.subprocess.Popen", return_value=fake_proc_c),
+        patch("azmedia_spamlocket.capture.socket.create_connection", side_effect=_mock_open_tcp_cm),
+        patch("azmedia_spamlocket.capture.detect_lan_ip", return_value="192.168.1.50"),
+        patch("azmedia_spamlocket.capture.time.sleep", side_effect=fake_sleep_c),
     ):
         prof_c = cap_c.capture_from_lan_mitm(
             timeout=0.0,
@@ -1633,7 +1633,7 @@ def test_mitm_addon_does_not_pollute_headers_template_with_firebase_ua_or_client
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     out_file = tmp_path / "no_ua_pollute.json"
-    monkeypatch.setenv("PVTA_CAPTURE_OUT", str(out_file))
+    monkeypatch.setenv("AZMEDIA_CAPTURE_OUT", str(out_file))
     addon = LocketCaptureAddon()
 
     appcheck_jwt = _make_fake_jwt(1985000000)

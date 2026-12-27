@@ -1,4 +1,4 @@
-"""Unit tests for pvta_spamlocket.config."""
+"""Unit tests for azmedia_spamlocket.config."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ _ROOT = str(Path(__file__).resolve().parents[1])
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from pvta_spamlocket.config import (
+from azmedia_spamlocket.config import (
     DEFAULT_PROXY_SOURCES,
     PRINT_LOCK,
     SessionStats,
@@ -193,7 +193,7 @@ class TestToolConfig:
         assert cfg.token_file == "token.json"
         assert cfg.captured_api_file == "captured_api.json"
         assert cfg.proxy_file == "proxy.txt"
-        assert cfg.config_file == "pvta_spamlocket_config.json"
+        assert cfg.config_file == "azmedia_spamlocket_config.json"
         assert cfg.token_api_url == ""
 
         assert cfg.token_ttl_seconds == 1740
@@ -206,7 +206,7 @@ class TestToolConfig:
         assert cfg.auto_mumu_capture is True
         assert cfg.capture_timeout == 45.0
         assert cfg.use_emoji is True
-        assert cfg.display_name == "PVTA spamlocket"
+        assert cfg.display_name == "AZMEDIA spamlocket"
         assert cfg.version == "2.0.0"
         assert cfg.verify_ssl is True
         assert cfg.no_color is False
@@ -291,7 +291,7 @@ class TestToolConfig:
             proxy_sources=("https://example.com/proxies.txt",),
             display_name="Custom Locket",
         )
-        target = tmp_path / "nested" / "pvta_spamlocket_config.json"
+        target = tmp_path / "nested" / "azmedia_spamlocket_config.json"
         saved_path = cfg.save(target)
         assert saved_path == target
         assert target.is_file()
@@ -321,13 +321,13 @@ class TestToolConfig:
 
     def test_from_env_overrides_and_validation(self) -> None:
         env = {
-            "PVTA_NUM_THREADS": "55",
-            "PVTA_VERIFY_SSL": "false",
-            "PVTA_ALLOW_DIRECT_FALLBACK": "0",
-            "PVTA_FETCH_REMOTE_PROXIES": "yes",
-            "PVTA_REQUEST_TIMEOUT": "12.5",
-            "PVTA_API_BASE_URL": "https://staging.locketcamera.com/",
-            "PVTA_PROXY_SOURCES": "https://a.example/p.txt, https://b.example/p.txt",
+            "AZMEDIA_NUM_THREADS": "55",
+            "AZMEDIA_VERIFY_SSL": "false",
+            "AZMEDIA_ALLOW_DIRECT_FALLBACK": "0",
+            "AZMEDIA_FETCH_REMOTE_PROXIES": "yes",
+            "AZMEDIA_REQUEST_TIMEOUT": "12.5",
+            "AZMEDIA_API_BASE_URL": "https://staging.locketcamera.com/",
+            "AZMEDIA_PROXY_SOURCES": "https://a.example/p.txt, https://b.example/p.txt",
             "NO_COLOR": "1",
         }
         cfg = ToolConfig.from_env(environ=env)
@@ -345,13 +345,13 @@ class TestToolConfig:
 
         # Layering with_env preserves existing values not overridden
         base = ToolConfig(display_name="Preserved", accounts_per_proxy=12)
-        layered = base.with_env(environ={"PVTA_NUM_THREADS": "500"})
+        layered = base.with_env(environ={"AZMEDIA_NUM_THREADS": "500"})
         assert layered.display_name == "Preserved"
         assert layered.accounts_per_proxy == 12
         assert layered.num_threads == 200
 
-        with pytest.raises(ValueError, match="PVTA_NUM_THREADS"):
-            ToolConfig.from_env(environ={"PVTA_NUM_THREADS": "abc"})
+        with pytest.raises(ValueError, match="AZMEDIA_NUM_THREADS"):
+            ToolConfig.from_env(environ={"AZMEDIA_NUM_THREADS": "abc"})
 
     def test_token_api_url_normalization_and_env_aliases(self, tmp_path: Path) -> None:
         assert ToolConfig(token_api_url="   ").token_api_url == ""
@@ -363,14 +363,14 @@ class TestToolConfig:
         assert ToolConfig.load(saved).token_api_url == "https://tokens.example.com/appcheck"
 
         alias_cfg = ToolConfig.from_env(
-            environ={"PVTA_TOKEN_URL": "http://127.0.0.1:9000/token/"}
+            environ={"AZMEDIA_TOKEN_URL": "http://127.0.0.1:9000/token/"}
         )
         assert alias_cfg.token_api_url == "http://127.0.0.1:9000/token"
 
         primary_cfg = ToolConfig.from_env(
             environ={
-                "PVTA_TOKEN_URL": "http://ignored.example/token",
-                "PVTA_TOKEN_API_URL": "https://primary.example/token/",
+                "AZMEDIA_TOKEN_URL": "http://ignored.example/token",
+                "AZMEDIA_TOKEN_API_URL": "https://primary.example/token/",
             }
         )
         assert primary_cfg.token_api_url == "https://primary.example/token"
@@ -394,9 +394,9 @@ class TestToolConfig:
     def test_apply_runtime_and_json_env_proxy_sources(self) -> None:
         cfg = ToolConfig.from_env(
             environ={
-                "PVTA_PROXY_SOURCES": '["https://p1.example/list.txt", "https://p2.example/list.txt"]',
-                "PVTA_NO_COLOR": "true",
-                "PVTA_VERIFY_SSL": "false",
+                "AZMEDIA_PROXY_SOURCES": '["https://p1.example/list.txt", "https://p2.example/list.txt"]',
+                "AZMEDIA_NO_COLOR": "true",
+                "AZMEDIA_VERIFY_SSL": "false",
             }
         )
         assert cfg.proxy_sources == (
@@ -426,7 +426,7 @@ class TestToolConfig:
 class TestSessionStats:
     def test_initial_snapshot_and_summary(self) -> None:
         stats = SessionStats(start_time=1000.0)
-        with patch("pvta_spamlocket.config.time.time", return_value=1125.0):
+        with patch("azmedia_spamlocket.config.time.time", return_value=1125.0):
             snap = stats.snapshot()
             summary = stats.format_summary(no_color=True)
 
@@ -452,7 +452,7 @@ class TestSessionStats:
             assert stats.active_threads == 1
         assert stats.active_threads == 0
 
-        with patch("pvta_spamlocket.config.time.time", return_value=110.0):
+        with patch("azmedia_spamlocket.config.time.time", return_value=110.0):
             snap = stats.snapshot()
             summary = stats.format_summary(no_color=False)
 

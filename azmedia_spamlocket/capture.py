@@ -26,8 +26,8 @@ try:
 except ImportError:  # pragma: no cover - optional in pure-mitm environments
     frida = None  # type: ignore[assignment]
 
-from pvta_spamlocket.adb_mumu import AdbError, AdbMumuClient
-from pvta_spamlocket.mitm_addon import (
+from azmedia_spamlocket.adb_mumu import AdbError, AdbMumuClient
+from azmedia_spamlocket.mitm_addon import (
     DEFAULT_CAPTURE_HOSTS,
     DEFAULT_CAPTURE_OUT,
     LocketCaptureAddon,
@@ -606,7 +606,7 @@ def install_mitm_ca_android15(
             f'CERT_NAME="{cert_name}"',
             'SYS_CACERTS="/system/etc/security/cacerts"',
             'APEX_CACERTS="/apex/com.android.conscrypt/cacerts"',
-            'STAGE_DIR="/data/local/tmp/pvta_cacerts"',
+            'STAGE_DIR="/data/local/tmp/azmedia_cacerts"',
             'rm -rf "$STAGE_DIR" && mkdir -p "$STAGE_DIR"',
             'if [ -d "$APEX_CACERTS" ]; then',
             '  cp -r "$APEX_CACERTS"/. "$STAGE_DIR"/',
@@ -776,7 +776,7 @@ def _resolve_frida_server_path(preferred: Optional[Union[str, os.PathLike[str]]]
     candidates: list[Path] = []
     if preferred is not None:
         candidates.append(Path(preferred))
-    env_path = os.environ.get("PVTA_FRIDA_SERVER")
+    env_path = os.environ.get("AZMEDIA_FRIDA_SERVER")
     if env_path:
         candidates.append(Path(env_path))
     candidates.extend([DEFAULT_FRIDA_SERVER_PATH, DEFAULT_FRIDA_FALLBACK_PATH])
@@ -1078,8 +1078,8 @@ class MuMuApiCapturer:
             raise CaptureError(f"mitm_addon.py not found at {MITM_ADDON_PATH}")
 
         env = os.environ.copy()
-        env["PVTA_CAPTURE_OUT"] = str(self.output_path)
-        env["PVTA_CAPTURE_HOSTS"] = ",".join(self.capture_hosts)
+        env["AZMEDIA_CAPTURE_OUT"] = str(self.output_path)
+        env["AZMEDIA_CAPTURE_HOSTS"] = ",".join(self.capture_hosts)
         allow_hosts = list(self.capture_hosts)
         for extra in extra_allow_hosts:
             if extra and extra not in allow_hosts:

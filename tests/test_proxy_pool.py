@@ -13,7 +13,7 @@ _ROOT = str(Path(__file__).resolve().parents[1])
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from pvta_spamlocket.proxy_pool import ProxyEntry, ProxyPool, parse_proxy_line
+from azmedia_spamlocket.proxy_pool import ProxyEntry, ProxyPool, parse_proxy_line
 
 
 class TestParseProxyLine:
@@ -199,7 +199,7 @@ class TestLoadingAndFetching:
             return ok_utf8
 
         pool = ProxyPool()
-        with patch("pvta_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
+        with patch("azmedia_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
             added = pool.fetch_from_urls(
                 [
                     "https://example.com/fail.txt",
@@ -405,7 +405,7 @@ class TestLiveValidation:
                 return resp
             raise requests.exceptions.ProxyError("dead proxy")
 
-        with patch("pvta_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
+        with patch("azmedia_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
             live = pool.validate_proxies(
                 test_url="https://www.google.com/generate_204",
                 max_workers=4,
@@ -425,7 +425,7 @@ class TestLiveValidation:
                 return resp
             raise requests.exceptions.ConnectTimeout("timeout")
 
-        with patch("pvta_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
+        with patch("azmedia_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
             live = pool.validate_proxies(max_workers=2, timeout=0.5, remove_dead=False)
 
         assert len(live) == 1
@@ -665,7 +665,7 @@ class TestRotatingProxies:
                 return resp
             raise requests.exceptions.ProxyError("static dead")
 
-        with patch("pvta_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
+        with patch("azmedia_spamlocket.proxy_pool.requests.get", side_effect=fake_get):
             live = pool.validate_proxies(max_workers=2, timeout=1.0)
 
         assert len(live) == 1

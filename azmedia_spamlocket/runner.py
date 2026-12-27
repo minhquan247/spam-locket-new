@@ -17,9 +17,9 @@ import threading
 import time
 from typing import Any, Callable, Mapping, Optional
 
-from pvta_spamlocket.config import SessionStats, ToolConfig, sfprint, xColor
-from pvta_spamlocket.locket_api import ApiResult, LocketApiClient, LocketApiError
-from pvta_spamlocket.proxy_pool import ProxyEntry, ProxyPool
+from azmedia_spamlocket.config import SessionStats, ToolConfig, sfprint, xColor
+from azmedia_spamlocket.locket_api import ApiResult, LocketApiClient, LocketApiError
+from azmedia_spamlocket.proxy_pool import ProxyEntry, ProxyPool
 
 logger = logging.getLogger(__name__)
 
@@ -161,7 +161,7 @@ class _ExecutionBudget:
 
 
 class LocketRunner:
-    """Bounded multi-threaded workflow runner for PVTA spamlocket."""
+    """Bounded multi-threaded workflow runner for AZMEDIA spamlocket."""
 
     def __init__(
         self,
@@ -871,7 +871,7 @@ class LocketRunner:
                                 active_stop.wait(delay)
 
         threads = [
-            threading.Thread(target=_worker, args=(idx,), name=f"pvta-worker-{idx}")
+            threading.Thread(target=_worker, args=(idx,), name=f"azmedia-worker-{idx}")
             for idx in range(worker_count)
         ]
         for t in threads:
@@ -981,7 +981,7 @@ class LocketRunner:
                                 deleted_count += 1
 
         threads = [
-            threading.Thread(target=_delete_worker, args=(idx,), name=f"pvta-del-{idx}")
+            threading.Thread(target=_delete_worker, args=(idx,), name=f"azmedia-del-{idx}")
             for idx in range(worker_count)
         ]
         for t in threads:

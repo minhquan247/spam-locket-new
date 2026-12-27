@@ -1,4 +1,4 @@
-"""Mocked unit tests for pvta_spamlocket.locket_api."""
+"""Mocked unit tests for azmedia_spamlocket.locket_api."""
 
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ _ROOT = str(Path(__file__).resolve().parents[1])
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from pvta_spamlocket import locket_api
-from pvta_spamlocket.config import SessionStats, ToolConfig
-from pvta_spamlocket.locket_api import (
+from azmedia_spamlocket import locket_api
+from azmedia_spamlocket.config import SessionStats, ToolConfig
+from azmedia_spamlocket.locket_api import (
     ApiResult,
     AuthTokens,
     LocketApiClient,
@@ -105,14 +105,14 @@ class TestResolveTargetUid:
     def test_raw_uid_without_network(self) -> None:
         client = LocketApiClient(ToolConfig())
         uid = "AbCdEfGhIjKlMnOpQrStUvWxYz12"
-        with patch("pvta_spamlocket.locket_api.requests.get") as mock_get:
+        with patch("azmedia_spamlocket.locket_api.requests.get") as mock_get:
             assert client.resolve_target_uid(uid) == uid
             mock_get.assert_not_called()
 
     def test_locket_camera_invite_url(self) -> None:
         client = LocketApiClient(ToolConfig())
         uid = "Z1y2X3w4V5u6T7s8R9q0P1o2N3m4"
-        with patch("pvta_spamlocket.locket_api.requests.get") as mock_get:
+        with patch("azmedia_spamlocket.locket_api.requests.get") as mock_get:
             assert (
                 client.resolve_target_uid(f"https://locket.camera/invites/{uid}?ref=sms")
                 == uid
@@ -129,7 +129,7 @@ class TestResolveTargetUid:
             text="<html></html>",
             url=f"https://locket.camera/invites/{uid}",
         )
-        with patch("pvta_spamlocket.locket_api.requests.get", return_value=redirected_resp) as mget:
+        with patch("azmedia_spamlocket.locket_api.requests.get", return_value=redirected_resp) as mget:
             assert client.resolve_target_uid("https://locket.cam/alice") == uid
             called_url = mget.call_args.args[0]
             assert called_url.startswith("https://locket.cam/")
@@ -141,7 +141,7 @@ class TestResolveTargetUid:
             "</script>"
         )
         with patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(200, text=html_dynamic, url="https://locket.cam/bob"),
         ):
             assert client.resolve_target_uid("@bob") == uid
@@ -149,7 +149,7 @@ class TestResolveTargetUid:
         # Case 3: Direct invite URL embedded in HTML meta/anchor
         html_direct = f'<meta property="og:url" content="https://locket.camera/invites/{uid}">'
         with patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(200, text=html_direct, url="https://locket.cam/carol"),
         ):
             assert client.resolve_target_uid("carol") == uid
@@ -166,14 +166,14 @@ class TestResolveTargetUid:
     def test_locket_cam_404_or_missing_uid_raises(self) -> None:
         client = LocketApiClient(ToolConfig())
         with patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(404, text="Not Found"),
         ):
             with pytest.raises(LocketApiError, match="404"):
                 client.resolve_target_uid("unknown_user")
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(200, text="<html>no invite</html>"),
         ):
             with pytest.raises(LocketApiError, match="Could not extract"):
@@ -261,7 +261,7 @@ class TestHeaders:
         with patch.object(locket_api, "curl_requests", None), patch.object(
             locket_api, "httpx", None
         ), patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(
                 200, json_data={"idToken": "jwt", "localId": "uid"}
             ),
@@ -510,7 +510,7 @@ class TestPostJson:
                 return _mock_response(401, json_data={"error": "INVALID_APPCHECK"})
             return _mock_response(200, json_data={"result": {"status": 200}})
 
-        with patch("pvta_spamlocket.locket_api.requests.post", side_effect=fake_post):
+        with patch("azmedia_spamlocket.locket_api.requests.post", side_effect=fake_post):
             res = client.post_json("https://api.locketcamera.com/test", {"a": 1})
 
         assert res.ok is True
@@ -529,7 +529,7 @@ class TestPostJson:
         client = LocketApiClient(ToolConfig(), token_sync=ts, stats=stats)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(403, json_data={"error": "FORBIDDEN"}),
         ) as mock_post:
             res = client.post_json("https://api.locketcamera.com/test", {"a": 1})
@@ -546,7 +546,7 @@ class TestPostJson:
         client = LocketApiClient(ToolConfig(), token_sync=ts, stats=stats)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(
                 401, json_data={"error": {"status": "UNAUTHENTICATED", "message": "User token expired"}}
             ),
@@ -569,7 +569,7 @@ class TestPostJson:
             _mock_response(403, json_data={"error": {"message": "Firebase App Check attestation failed"}}),
             _mock_response(200, json_data={"result": {"status": 200}}),
         ]
-        with patch("pvta_spamlocket.locket_api.requests.post", side_effect=responses) as mock_post:
+        with patch("azmedia_spamlocket.locket_api.requests.post", side_effect=responses) as mock_post:
             res = client.send_friend_request("valid_user_jwt", "TargetUid123456789012345")
 
         assert mock_post.call_count == 2
@@ -583,7 +583,7 @@ class TestPostJson:
         client = LocketApiClient(ToolConfig(), stats=stats)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(429, json_data={"error": "RATE_LIMIT"}),
         ):
             r429 = client.post_json("https://api.locketcamera.com/x", {})
@@ -592,7 +592,7 @@ class TestPostJson:
         assert r429.status_code == 429
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             side_effect=requests.exceptions.ProxyError("tunnel down"),
         ):
             rproxy = client.post_json("https://api.locketcamera.com/x", {})
@@ -618,7 +618,7 @@ class TestEndpoints:
         client = LocketApiClient(cfg, token_sync=ts, stats=stats)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(200, json_data={"result": {"status": 200}}),
         ) as mock_post:
             res_acc = client.create_account("a@example.com", "pw123456")
@@ -646,7 +646,7 @@ class TestEndpoints:
     def test_sign_in_success_and_error_codes(self) -> None:
         client = LocketApiClient(ToolConfig())
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(
                 200,
                 json_data={
@@ -672,7 +672,7 @@ class TestEndpoints:
             "TOO_MANY_ATTEMPTS_TRY_LATER",
         ):
             with patch(
-                "pvta_spamlocket.locket_api.requests.post",
+                "azmedia_spamlocket.locket_api.requests.post",
                 return_value=_mock_response(
                     400,
                     json_data={"error": {"code": 400, "message": fb_code}},
@@ -722,7 +722,7 @@ class TestEndpoints:
         client = LocketApiClient(cfg)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(200, json_data={"idToken": "t", "localId": "u"}),
         ) as mock_post:
             client.create_account("x@example.com", "pw")
@@ -774,7 +774,7 @@ class TestEndpoints:
         client = LocketApiClient(ToolConfig(), captured_profile=captured)
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(
                 200, json_data={"result": {"needs_registration": True, "status": 200}}
             ),
@@ -819,7 +819,7 @@ class TestEndpoints:
             client.fetch_incoming_friend_requests("")
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(
                 200,
                 json_data={
@@ -840,7 +840,7 @@ class TestEndpoints:
         assert mock_post.call_args.args[0].startswith("https://api.locketcamera.com/")
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(401, json_data={"error": "UNAUTHENTICATED"}),
         ):
             with pytest.raises(LocketApiError):
@@ -885,10 +885,10 @@ class TestEndpoints:
         )
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(404, text="Not Found"),
         ), patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             side_effect=[page1, page2],
         ) as mock_get:
             items = client.fetch_incoming_friend_requests(fake_jwt)
@@ -914,20 +914,20 @@ class TestEndpoints:
 
         # Empty Firestore response -> []
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(404, text="Not Found"),
         ), patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(200, json_data={}),
         ):
             assert client.fetch_incoming_friend_requests(fake_jwt) == []
 
         # Firestore HTTP 404/403 also fails -> raises LocketApiError
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(404, text="Not Found"),
         ), patch(
-            "pvta_spamlocket.locket_api.requests.get",
+            "azmedia_spamlocket.locket_api.requests.get",
             return_value=_mock_response(403, json_data={"error": {"message": "PERMISSION_DENIED"}}),
         ):
             with pytest.raises(LocketApiError, match="PERMISSION_DENIED"):
@@ -935,7 +935,7 @@ class TestEndpoints:
 
         # 404 without local_id and non-JWT token -> raises LocketApiError cleanly
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(404, text="Not Found"),
         ):
             with pytest.raises(LocketApiError):
@@ -950,7 +950,7 @@ class TestEndpoints:
         assert empty_batch.ok is False and empty_batch.auth_invalid is True
 
         with patch(
-            "pvta_spamlocket.locket_api.requests.post",
+            "azmedia_spamlocket.locket_api.requests.post",
             return_value=_mock_response(200, json_data={"result": {"uid": "uid_1"}}),
         ) as mock_post:
             res_v2 = client.fetch_user_v2("jwt_tok", "uid_1")

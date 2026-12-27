@@ -7,6 +7,6 @@ token.json
 captured_api.json
 captured_api_*.json
 proxy.txt
-pvta_spamlocket_config.json
+azmedia_spamlocket_config.json
 *.log
 .env

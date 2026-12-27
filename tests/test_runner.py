@@ -1,4 +1,4 @@
-"""Unit tests for pvta_spamlocket.runner."""
+"""Unit tests for azmedia_spamlocket.runner."""
 
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ _ROOT = str(Path(__file__).resolve().parents[1])
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from pvta_spamlocket.config import SessionStats, ToolConfig
-from pvta_spamlocket.locket_api import ApiResult, AuthTokens, LocketApiClient
-from pvta_spamlocket.proxy_pool import ProxyPool
-from pvta_spamlocket.token_sync import TokenBundle, TokenSyncManager
-from pvta_spamlocket.runner import (
+from azmedia_spamlocket.config import SessionStats, ToolConfig
+from azmedia_spamlocket.locket_api import ApiResult, AuthTokens, LocketApiClient
+from azmedia_spamlocket.proxy_pool import ProxyPool
+from azmedia_spamlocket.token_sync import TokenBundle, TokenSyncManager
+from azmedia_spamlocket.runner import (
     LocketRunner,
     RunnerError,
     RunnerEvent,

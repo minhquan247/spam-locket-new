@@ -78,7 +78,7 @@ _APP_HASH_SUFFIX_RE = re.compile(r":(?:android|ios|web)$", re.IGNORECASE)
 
 
 def parse_capture_hosts(raw: Optional[str | Iterable[str]]) -> tuple[str, ...]:
-    """Parse PVTA_CAPTURE_HOSTS value into normalized unique hostnames."""
+    """Parse AZMEDIA_CAPTURE_HOSTS value into normalized unique hostnames."""
     if raw is None:
         return DEFAULT_CAPTURE_HOSTS
     if isinstance(raw, str):
@@ -316,12 +316,12 @@ class LocketCaptureAddon:
         self.output_path = Path(
             output_path
             if output_path is not None
-            else (os.environ.get("PVTA_CAPTURE_OUT") or DEFAULT_CAPTURE_OUT)
+            else (os.environ.get("AZMEDIA_CAPTURE_OUT") or DEFAULT_CAPTURE_OUT)
         )
         self.capture_hosts = parse_capture_hosts(
             capture_hosts
             if capture_hosts is not None
-            else os.environ.get("PVTA_CAPTURE_HOSTS")
+            else os.environ.get("AZMEDIA_CAPTURE_HOSTS")
         )
         self.max_flows = max(1, int(max_flows))
         self.auto_flush = bool(auto_flush)
@@ -344,11 +344,11 @@ class LocketCaptureAddon:
         """Refresh configuration from environment variables when not explicitly pinned."""
         with self._lock:
             if not self._explicit_output:
-                env_out = os.environ.get("PVTA_CAPTURE_OUT")
+                env_out = os.environ.get("AZMEDIA_CAPTURE_OUT")
                 if env_out:
                     self.output_path = Path(env_out)
             if not self._explicit_hosts:
-                env_hosts = os.environ.get("PVTA_CAPTURE_HOSTS")
+                env_hosts = os.environ.get("AZMEDIA_CAPTURE_HOSTS")
                 if env_hosts is not None:
                     self.capture_hosts = parse_capture_hosts(env_hosts)
 

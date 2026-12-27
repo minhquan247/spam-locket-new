@@ -1,4 +1,4 @@
-"""Comprehensive unit and CLI tests for pvta_spamlocket.__init__, pvta_spamlocket.cli, and PVTA-SpamLocket.py."""
+"""Comprehensive unit and CLI tests for azmedia_spamlocket.__init__, azmedia_spamlocket.cli, and AZMEDIA-SpamLocket.py."""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-import pvta_spamlocket
-from pvta_spamlocket.adb_mumu import DeviceInfo, MuMuInstance, PackageInfo
-from pvta_spamlocket.cli import (
+import azmedia_spamlocket
+from azmedia_spamlocket.adb_mumu import DeviceInfo, MuMuInstance, PackageInfo
+from azmedia_spamlocket.cli import (
     _prompt,
     build_parser,
     build_proxy_pool,
@@ -27,8 +27,8 @@ from pvta_spamlocket.cli import (
     parse_credentials_from_txt,
     resolve_login_credentials,
 )
-from pvta_spamlocket.config import SessionStats, ToolConfig, xColor
-from pvta_spamlocket.token_sync import TokenBundle
+from azmedia_spamlocket.config import SessionStats, ToolConfig, xColor
+from azmedia_spamlocket.token_sync import TokenBundle
 
 
 @pytest.fixture(autouse=True)
@@ -41,7 +41,7 @@ def _restore_xcolor_state() -> Any:
 
 
 def _write_test_config(tmp_path: Path, **overrides: Any) -> Path:
-    cfg_path = tmp_path / "pvta_spamlocket_config.json"
+    cfg_path = tmp_path / "azmedia_spamlocket_config.json"
     cfg = ToolConfig(
         token_file=str(tmp_path / "token.json"),
         captured_api_file=str(tmp_path / "captured_api.json"),
@@ -54,12 +54,12 @@ def _write_test_config(tmp_path: Path, **overrides: Any) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Package exports & PVTA-SpamLocket.py entrypoint checks
+# Package exports & AZMEDIA-SpamLocket.py entrypoint checks
 # ---------------------------------------------------------------------------
 
 
 class TestPackageAndEntrypoint:
-    def test_pvta_spamlocket_init_exports_public_api(self) -> None:
+    def test_azmedia_spamlocket_init_exports_public_api(self) -> None:
         expected = (
             "__version__",
             "ToolConfig",
@@ -77,11 +77,11 @@ class TestPackageAndEntrypoint:
             "LocketRunner",
         )
         for name in expected:
-            assert hasattr(pvta_spamlocket, name), f"Missing export {name} in pvta_spamlocket"
+            assert hasattr(azmedia_spamlocket, name), f"Missing export {name} in azmedia_spamlocket"
 
     def test_entrypoint_import_and_help_subprocess(self) -> None:
-        entrypoint_path = _REPO_ROOT / "PVTA-SpamLocket.py"
-        spec = importlib.util.spec_from_file_location("pvta_spamlocket_entrypoint", entrypoint_path)
+        entrypoint_path = _REPO_ROOT / "AZMEDIA-SpamLocket.py"
+        spec = importlib.util.spec_from_file_location("azmedia_spamlocket_entrypoint", entrypoint_path)
         assert spec is not None and spec.loader is not None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
@@ -97,7 +97,7 @@ class TestPackageAndEntrypoint:
             check=False,
         )
         assert proc.returncode == 0
-        assert "PVTA-SpamLocket.py" in proc.stdout
+        assert "AZMEDIA-SpamLocket.py" in proc.stdout
         assert "--get-token" in proc.stdout
         assert "--auto" in proc.stdout
         assert "--verify-adb" in proc.stdout
@@ -129,7 +129,7 @@ class TestPackageAndEntrypoint:
 
         mock_lan_capturer = MagicMock()
         mock_lan_capturer.capture_from_lan_mitm.side_effect = fake_lan
-        with patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_lan_capturer):
+        with patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_lan_capturer):
             rc_default = main(["--config", str(cfg_path), "--get-token", "--json"])
         assert rc_default == 0
         assert json.loads(capsys.readouterr().out)["action"] == "ios-mitm"
@@ -145,7 +145,7 @@ class TestPackageAndEntrypoint:
             raise KeyboardInterrupt
 
         mock_lan_capturer.capture_from_lan_mitm.side_effect = fake_lan_watch
-        with patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_lan_capturer):
+        with patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_lan_capturer):
             rc_watch = main(["--config", str(cfg_path), "--get-token", "--watch", "--json"])
         assert rc_watch == 0
         watch_out = json.loads(capsys.readouterr().out)
@@ -162,7 +162,7 @@ class TestPackageAndEntrypoint:
 
         mock_resp = MagicMock(status_code=200, ok=True, text=ios_jwt)
         mock_resp.json.return_value = {"token": ios_jwt}
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=mock_resp):
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=mock_resp):
             rc_url = main(
                 [
                     "--config",
@@ -196,8 +196,8 @@ class TestPackageAndEntrypoint:
         mock_mumu_cap = MagicMock()
         mock_mumu_cap.capture_from_mumu.side_effect = fake_mumu
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_mumu_cap) as cap_cls,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_mumu_cap) as cap_cls,
         ):
             rc_mumu = main(
                 [
@@ -255,8 +255,8 @@ class TestHeadlessCliFlags:
         )
 
         with (
-            patch("pvta_spamlocket.cli.discover_mumu_instances", return_value=[mock_inst]),
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=mock_adb),
+            patch("azmedia_spamlocket.cli.discover_mumu_instances", return_value=[mock_inst]),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=mock_adb),
         ):
             rc = main(["--config", str(cfg_path), "--verify-adb", "--json"])
 
@@ -270,8 +270,8 @@ class TestHeadlessCliFlags:
 
         # Text mode with --no-color
         with (
-            patch("pvta_spamlocket.cli.discover_mumu_instances", return_value=[mock_inst]),
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=mock_adb),
+            patch("azmedia_spamlocket.cli.discover_mumu_instances", return_value=[mock_inst]),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=mock_adb),
         ):
             rc_text = main(["--config", str(cfg_path), "--verify-adb", "--no-color"])
         assert rc_text == 0
@@ -308,8 +308,8 @@ class TestHeadlessCliFlags:
         mock_capturer.capture_from_mumu.side_effect = fake_capture_from_mumu
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer) as capturer_cls,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer) as capturer_cls,
         ):
             rc = main(
                 [
@@ -378,8 +378,8 @@ class TestHeadlessCliFlags:
         mock_capturer.capture_from_mumu.side_effect = fake_capture
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
         ):
             rc2 = main(["--config", str(cfg_path), "--sync-token", "--force-capture", "--json"])
 
@@ -433,9 +433,9 @@ class TestHeadlessCliFlags:
             return self.stats
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_friend_requests),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_friend_requests),
         ):
             rc = main(
                 [
@@ -485,7 +485,7 @@ class TestHeadlessCliFlags:
     ) -> None:
         cfg_path = _write_test_config(tmp_path)
 
-        with patch("pvta_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=7) as mock_del:
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=7) as mock_del:
             rc = main(
                 [
                     "--config",
@@ -539,7 +539,7 @@ class TestHeadlessCliFlags:
             captured_bundle_tok["tok"] = self.token_sync.get_app_check_token(force_refresh=False)
             return 2
 
-        with patch("pvta_spamlocket.cli.LocketRunner.run_delete_incoming", new=fake_delete):
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_delete_incoming", new=fake_delete):
             rc = main(
                 [
                     "--config",
@@ -572,7 +572,7 @@ class TestHeadlessCliFlags:
         assert json.loads(capsys.readouterr().out)["ok"] is False
 
         # --login-email + --login-password also supported
-        with patch("pvta_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=1) as mock_del2:
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=1) as mock_del2:
             rc_pair = main(
                 [
                     "--config",
@@ -643,10 +643,10 @@ class TestInteractiveMenu:
 
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
-            patch("pvta_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=3) as mock_del,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
+            patch("azmedia_spamlocket.cli.LocketRunner.run_delete_incoming", return_value=3) as mock_del,
         ):
             rc = main(["--config", str(cfg_path), "--no-color"])
 
@@ -657,7 +657,7 @@ class TestInteractiveMenu:
         assert mock_fr.call_args.kwargs["max_accounts"] == 1
         mock_del.assert_called_once_with("me@example.com", "pw123", limit=5, num_threads=None)
         output = capsys.readouterr().out
-        assert "PVTA SPAMLOCKET v2.0.0" in output
+        assert "AZMEDIA SPAMLOCKET v2.0.0" in output
         assert "Tự Lấy Token • Spam Kết Bạn • Hủy Kết Bạn" in output
         assert "[01] Tự Lấy Token" in output
         assert "[02] Spam Kết Bạn" in output
@@ -667,7 +667,7 @@ class TestInteractiveMenu:
             assert removed not in output
         for rejected in ("'99'", "'04'", "'05'", "'06'", "'07'"):
             assert f"Lựa chọn không hợp lệ: {rejected}" in output
-        assert "Đã thoát PVTA spamlocket." in output
+        assert "Đã thoát AZMEDIA spamlocket." in output
 
     def test_interactive_menu_option_01_suboptions_url_manual_and_invalid(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -702,7 +702,7 @@ class TestInteractiveMenu:
 
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get,
+            patch("azmedia_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get,
         ):
             rc = main(["--config", str(cfg_path), "--no-color"])
 
@@ -738,7 +738,7 @@ class TestInteractiveMenu:
         assert err_payload["error_type"] == "ValueError"
 
         valid_cfg = _write_test_config(tmp_path)
-        monkeypatch.setenv("PVTA_NUM_THREADS", "not_an_int")
+        monkeypatch.setenv("AZMEDIA_NUM_THREADS", "not_an_int")
         rc_env = main(["--config", str(valid_cfg), "--verify-adb"])
         assert rc_env == 1
         assert "Invalid integer value" in capsys.readouterr().out
@@ -791,9 +791,9 @@ class TestInteractiveMenu:
         mock_capturer.capture_from_mumu.side_effect = fake_capture
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()),
         ):
             rc_auto = main(
                 [
@@ -851,8 +851,8 @@ class TestInteractiveMenu:
         mock_capturer.capture_from_mumu.side_effect = fake_err_capture
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
         ):
             rc_cap_json = main(["--config", str(cfg_path), "--capture-api", "--json"])
         assert rc_cap_json == 0
@@ -862,8 +862,8 @@ class TestInteractiveMenu:
         answers = iter(["01", "3", "01", "4", err_tok, "00"])
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
         ):
             rc_menu = main(["--config", str(cfg_path), "--no-color"])
         assert rc_menu == 0
@@ -885,12 +885,12 @@ class TestInteractiveMenu:
 
         parser = build_parser()
         # Fallback to txt.txt when no CLI login flags passed
-        args_txt = parser.parse_args(["--config", str(tmp_path / "pvta_spamlocket_config.json")])
+        args_txt = parser.parse_args(["--config", str(tmp_path / "azmedia_spamlocket_config.json")])
         assert resolve_login_credentials(args_txt) == ("demo@example.com", "DemoPass123")
 
         # --login-account overrides txt.txt
         args_acct = parser.parse_args(
-            ["--config", str(tmp_path / "pvta_spamlocket_config.json"), "--login-account", "u@ex.com:Pass:123"]
+            ["--config", str(tmp_path / "azmedia_spamlocket_config.json"), "--login-account", "u@ex.com:Pass:123"]
         )
         assert resolve_login_credentials(args_acct) == ("u@ex.com", "Pass:123")
 
@@ -943,9 +943,9 @@ class TestInteractiveMenu:
         )
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer) as capturer_cls,
-            patch("pvta_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_login,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", return_value=MagicMock()),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer) as capturer_cls,
+            patch("azmedia_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_login,
         ):
             rc_cap = main(["--config", str(cfg_path), "--capture-api", "--json"])
 
@@ -961,7 +961,7 @@ class TestInteractiveMenu:
         assert cap_out["local_id"] == "uid_fallback_1"
 
         # --sync-token with explicit --login-account populates has_id_token via fallback when token lacks id_token
-        with patch("pvta_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_sync_login:
+        with patch("azmedia_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_sync_login:
             rc_sync = main(
                 [
                     "--config",
@@ -990,10 +990,10 @@ class TestInteractiveMenu:
             refresh_token="",
             local_id="uid_bearer_only",
         )
-        from pvta_spamlocket.token_sync import TokenSyncManager
+        from azmedia_spamlocket.token_sync import TokenSyncManager
 
         TokenSyncManager(token_file=tmp_path / "token.json").save(bearer_only)
-        with patch("pvta_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_rt_fill:
+        with patch("azmedia_spamlocket.cli.TokenSyncManager.login_with_credentials", return_value=fallback_bundle) as mock_rt_fill:
             rc_sync2 = main(["--config", str(cfg_path), "--sync-token", "--json"])
         assert rc_sync2 == 0
         mock_rt_fill.assert_called_once()
@@ -1078,7 +1078,7 @@ class TestInteractiveMenu:
         mock_capturer = MagicMock()
         mock_capturer.capture_from_lan_mitm.side_effect = fake_lan_mitm
 
-        with patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer):
+        with patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer):
             rc_ios = main(["--config", str(cfg_path), "--ios-mitm", "--lan-port", "8899", "--json"])
         assert rc_ios == 0
         ios_out = json.loads(capsys.readouterr().out)
@@ -1102,7 +1102,7 @@ class TestInteractiveMenu:
         mock_capturer.capture_from_lan_mitm.side_effect = fake_lan_menu
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
         ):
             rc_menu = main(["--config", str(cfg_path), "--no-color"])
         assert rc_menu == 0
@@ -1147,7 +1147,7 @@ class TestExplicitProxyFlags:
             return self.stats
 
         proxy_spec = "rotating.example.com:6969:proxyuser:proxypass"
-        with patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_friend_requests):
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_friend_requests):
             rc = main(
                 [
                     "--config",
@@ -1232,7 +1232,7 @@ class TestExplicitProxyFlags:
             observed_del_pools.append(self.proxy_pool)
             return 2
 
-        with patch("pvta_spamlocket.cli.LocketRunner.run_delete_incoming", new=fake_delete_incoming):
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_delete_incoming", new=fake_delete_incoming):
             rc_del = main(
                 [
                     "--config",
@@ -1275,7 +1275,7 @@ class TestExplicitProxyFlags:
             def load_from_file(self, path: Any) -> int:
                 return 0
 
-        with patch("pvta_spamlocket.cli.ProxyPool", LegacyPool):
+        with patch("azmedia_spamlocket.cli.ProxyPool", LegacyPool):
             pool = build_proxy_pool(
                 cfg,
                 cli_proxies=["rotating.example.com:6969:proxyuser:proxypass"],
@@ -1332,7 +1332,7 @@ class TestExplicitProxyFlags:
 
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_fr),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_fr),
         ):
             rc = main(["--config", str(cfg_path), "--no-color"])
 
@@ -1357,8 +1357,8 @@ class TestPureHttpTokenUrlAndMenu02:
 
         # 1) Missing token.json
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("AdbMumuClient must not be called")) as mock_adb,
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMuApiCapturer must not be called")) as mock_cap,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("AdbMumuClient must not be called")) as mock_adb,
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMuApiCapturer must not be called")) as mock_cap,
         ):
             rc_missing = main(["--config", str(cfg_path), "--target", "@user", "--no-proxy", "--json"])
 
@@ -1384,8 +1384,8 @@ class TestPureHttpTokenUrlAndMenu02:
         )
 
         with (
-            patch("pvta_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("AdbMumuClient must not be called")) as mock_adb2,
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMuApiCapturer must not be called")) as mock_cap2,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("AdbMumuClient must not be called")) as mock_adb2,
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMuApiCapturer must not be called")) as mock_cap2,
         ):
             rc = main(["--config", str(cfg_path), "--target", "@user", "--no-proxy", "--json"])
 
@@ -1409,7 +1409,7 @@ class TestPureHttpTokenUrlAndMenu02:
         mock_resp = MagicMock(status_code=200, ok=True, text=valid_jwt)
         mock_resp.json.return_value = {"app_check_token": valid_jwt, "expiry": 9_999_999_999.0}
 
-        with patch("pvta_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get:
+        with patch("azmedia_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get:
             rc = main(
                 [
                     "--config",
@@ -1488,9 +1488,9 @@ class TestPureHttpTokenUrlAndMenu02:
 
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("MuMu must not run in menu 02")),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMu must not run in menu 02")),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("MuMu must not run in menu 02")),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", side_effect=AssertionError("MuMu must not run in menu 02")),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
         ):
             rc = main(["--config", str(cfg_path), "--no-color"])
 
@@ -1534,9 +1534,9 @@ class TestPureHttpTokenUrlAndMenu02:
 
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get,
-            patch("pvta_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("MuMu must not run in menu 02")),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
+            patch("azmedia_spamlocket.token_sync.requests.get", return_value=mock_resp) as mock_get,
+            patch("azmedia_spamlocket.cli.AdbMumuClient", side_effect=AssertionError("MuMu must not run in menu 02")),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()) as mock_fr,
         ):
             rc = main(["--config", str(cfg_path), "--no-color"])
 
@@ -1591,7 +1591,7 @@ class TestPureHttpTokenUrlAndMenu02:
         mock_capturer = MagicMock()
         mock_capturer.capture_from_lan_mitm.side_effect = fake_watch_lan
 
-        with patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer):
+        with patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer):
             rc_watch = main(["--config", str(cfg_path), "--ios-mitm", "--watch", "--no-color"])
 
         assert rc_watch == 0
@@ -1617,7 +1617,7 @@ class TestPureHttpTokenUrlAndMenu02:
         answers = iter(["01", "2", "8891", "00"])
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
+            patch("azmedia_spamlocket.cli.MuMuApiCapturer", return_value=mock_capturer),
         ):
             rc_01_2 = main(["--config", str(cfg_path), "--no-color"])
 
@@ -1676,7 +1676,7 @@ class TestPureHttpTokenUrlAndMenu02:
             observed_runners.append(self)
             return self.stats
 
-        with patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_fr):
+        with patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", new=fake_run_fr):
             rc = main(
                 [
                     "--config",
@@ -1704,7 +1704,7 @@ class TestPureHttpTokenUrlAndMenu02:
         answers = iter(["02", "@target_tip", "", "n", "2", "1", "", "00"])
         with (
             patch("builtins.input", side_effect=lambda *_: next(answers)),
-            patch("pvta_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()),
+            patch("azmedia_spamlocket.cli.LocketRunner.run_friend_requests", return_value=SessionStats()),
         ):
             rc_tip = main(["--config", str(cfg_path), "--no-color"])
         assert rc_tip == 0

@@ -287,7 +287,7 @@ def find_adb_binary(
 
     Preference order:
       1. Explicit `preferred_path`
-      2. `PVTA_ADB_PATH` / `ADB_PATH` environment variable
+      2. `AZMEDIA_ADB_PATH` / `ADB_PATH` environment variable
       3. `D:\\platform-tools\\adb.exe` (and `C:\\platform-tools\\adb.exe`, SDK env)
       4. `adb` on PATH
       5. Bundled MuMu `nx_main\\adb.exe` / `shell\\adb.exe`
@@ -302,7 +302,7 @@ def find_adb_binary(
             return which_pref
         raise AdbError(f"Preferred adb binary not found: {preferred_path}")
 
-    for env_key in ("PVTA_ADB_PATH", "ADB_PATH"):
+    for env_key in ("AZMEDIA_ADB_PATH", "ADB_PATH"):
         val = os.environ.get(env_key)
         if val:
             candidates.append(Path(val))
@@ -512,7 +512,7 @@ def _format_input_text(text: str) -> str:
     return shlex.quote(encoded)
 
 
-def build_mumu_sh_command(cmd: str, *, rc_marker: str = "__PVTA_RC__") -> str:
+def build_mumu_sh_command(cmd: str, *, rc_marker: str = "__AZMEDIA_RC__") -> str:
     """Build a base64-safe shell wrapper for `MuMuManager.exe sh -v <idx> -c` with exit code marker."""
     encoded = base64.b64encode(cmd.encode("utf-8")).decode("ascii")
     return f"echo {encoded} | base64 -d | sh; echo {rc_marker}=$?"
@@ -789,7 +789,7 @@ class AdbMumuClient:
         vm_index = self.resolve_vm_index()
         if not mgr or vm_index is None:
             raise AdbError("MuMuManager.exe root shell backend is unavailable for this target.")
-        marker = "__PVTA_RC__"
+        marker = "__AZMEDIA_RC__"
         wrapped = build_mumu_sh_command(cmd, rc_marker=marker)
         proc = _run_subprocess(
             [mgr, "sh", "-v", str(vm_index), "-c", wrapped],
