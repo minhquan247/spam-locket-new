@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://zalo.me/g/5ak4gt3fniwmdgqilgve" target="_blank">
-    <img src="https://img.shields.io/badge/Tham_gia_Group_Zalo-zalo.me-0068FF?style=for-the-badge&logo=zalo&logoColor=white" alt="Zalo Group" />
+    <img src="assets/zalo-badge.svg" alt="Zalo Group" />
   </a>
 </p>
 
