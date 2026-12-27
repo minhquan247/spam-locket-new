@@ -18,8 +18,8 @@ Công cụ CLI đa luồng hiệu năng cao hỗ trợ gửi/xoá yêu cầu k�
 Yêu cầu Python **3.12+**:
 
 ```bash
-git clone https://github.com/phamtuan812/spam-locket.git
-cd spam-locket
+git clone https://github.com/minhquan247/spam-locket-new.git
+cd spam-locket-new
 pip install -r requirements.txt
 ```
 
